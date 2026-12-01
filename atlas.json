@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "node": "26",
+  "setup": [
+    ["pnpm", "install", "--frozen-lockfile"],
+    ["pnpm", "build:packages"]
+  ],
+  "verify": [
+    { "name": "lint", "run": ["pnpm", "lint"], "timeoutSec": 300, "retryOn": [1] },
+    { "name": "typecheck", "run": ["pnpm", "typecheck"], "timeoutSec": 600, "retryOn": [1, 2] },
+    { "name": "test", "run": ["node", "scripts/with-services.mjs", "pnpm", "test"], "timeoutSec": 900, "retryOn": [1] },
+    { "name": "ui-gates", "run": ["pnpm", "test:gates"], "timeoutSec": 1200, "retryOn": [1] }
+  ],
+  "verifySkipsPrCheck": true,
+  "checks": ["visual-baselines"]
+}

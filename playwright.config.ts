@@ -15,6 +15,9 @@ const appUrl = `http://localhost:${previewPort}`;
 // against the real API and database. Build first: `pnpm build`.
 export default defineConfig({
     testDir: "e2e",
+    // e2e/gates (axe and visual baselines) has its own config and runs from Atlas's
+    // verify through `pnpm test:gates`, never in CI.
+    testIgnore: "gates/**",
     fullyParallel: true,
     // Explicit: Playwright's default is half the cores, 1 on a 2-vCPU runner.
     workers: 4,

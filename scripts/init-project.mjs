@@ -40,7 +40,7 @@ const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclud
     .split("\n")
     .filter(file => file && file !== "pnpm-lock.yaml" && file !== "scripts/init-project.mjs" && !/\.(png|ico|jpg|woff2?)$/.test(file));
 // Where "starter" names the database or its user rather than a package.
-const DATABASE_FILES = new Set(["docker-compose.yaml", ".env.example", ".github/workflows/pr-check.yml", ".github/workflows/build.yml"]);
+const DATABASE_FILES = new Set(["docker-compose.yaml", ".env.example", ".github/workflows/pr-check.yml", ".github/workflows/build.yml", "scripts/services.mjs"]);
 
 const changed = [];
 for (const file of [...files, ".env"]) {
