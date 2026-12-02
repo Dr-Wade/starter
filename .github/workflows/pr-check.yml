@@ -17,6 +17,10 @@ env:
 
 jobs:
   check:
+    # Skip a head Atlas verified (atlas.json#verifySkipsPrCheck); unset variable = always run.
+    if: >-
+      !(github.event.pull_request.user.login == vars.ATLAS_BOT_LOGIN &&
+        contains(github.event.pull_request.body, format('atlas:verified {0}', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

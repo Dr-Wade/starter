@@ -59,6 +59,9 @@ project's own notes.
    - the client's `TodosPage.vue`, `TodoItem.vue` and `TodoItem.spec.ts`, the
      `todos` route in `router.ts`, the `todos` keys in both locales;
    - `e2e/todos.spec.ts` (replace it: `git rm` of the last spec removes `e2e/`);
+   - the gates' world: the todos `e2e/gates/setup.ts` seeds and the `todos` page in
+     `e2e/gates/pages.ts` become the new resource's, then delete
+     `e2e/gates/__screenshots__/` and record new baselines (`pnpm test:gates`);
    - `pnpm openapi` to regenerate the spec and the client;
    - **rewrite "Adding a resource" below** against the new resource, and every
      other mention of todos in this file.
@@ -69,7 +72,8 @@ project's own notes.
    Renovate PR runs the PR check: keep it only if the user wants that.
 5. **Prove it.** `cp .env.example .env && pnpm db:up && pnpm db:deploy`, then
    `pnpm check`, `pnpm test:coverage` (the full suite's thresholds, which
-   `check` does not run), `pnpm build && pnpm e2e`, and
+   `check` does not run), `pnpm build && pnpm e2e`, `pnpm test:gates` (commit
+   the baselines it records), and
    `docker build --target api .` (and each other target).
 6. **Replace this section** with the project's own notes: what it is for,
    its domain vocabulary, its environments, and anything here it does
@@ -90,6 +94,8 @@ project's own notes.
 | `services/worker` | NestJS application context running the BullMQ processors. No HTTP. |
 | `services/client` | Vue 3 SPA: PrimeVue 4, Tailwind 4, TanStack Query, the generated SDK in `src/api`. |
 | `e2e/` | Playwright journeys against the built client and the real API. |
+| `e2e/gates/` | The UI gates: axe and visual baselines, run by Atlas's `verify` (`pnpm test:gates`). |
+| `scripts/services.mjs` | A private, migrated Postgres and Redis on free ports, for the gates and Atlas's `test`. |
 
 ## Commands
 
@@ -101,11 +107,34 @@ pnpm dev                # builds the packages, then watches everything
 pnpm check              # builds the packages, then lint + typecheck + tests: before every commit
 pnpm openapi            # after changing an endpoint: re-export the spec, regenerate the client SDK
 pnpm build && pnpm e2e  # Playwright, against vite preview and the built API
+pnpm test:gates         # axe + visual baselines on a private copy of the app (Atlas verify)
 ```
 
 The API and the client run on the ports in `.env`; the dev server proxies
 `/api` to the API, the way the reverse proxy does in production. One `.env` at
 the root serves every service.
+
+## UI gates
+
+The handbook's `ci.md` § UI gates, run by Atlas's `verify` (`atlas.json`), not by CI.
+`pnpm test:gates` (`e2e/gates/run.mjs`) starts a private copy of the app on free ports:
+Postgres and Redis through `scripts/services.mjs` (its own Docker Compose project, or the
+running services named by `SERVICES_DATABASE_URL` / `SERVICES_REDIS_URL`), the build, the
+API and `vite preview`. `setup.ts` signs a user up and seeds what the pages show; then:
+
+- `a11y.spec.ts`: axe, WCAG 2.1 A + AA, on every page in `pages.ts`, desktop and phone.
+- `visual.spec.ts`: `toHaveScreenshot` of the pages marked `visual`, against
+  `e2e/gates/__screenshots__/<platform>/`. Per platform: Atlas's runner is a Mac, and
+  Chromium draws text differently there. A platform with no baseline for a page records
+  one and passes; the run lists the files to commit. Anything that moves on its own
+  carries `data-volatile` and is masked.
+
+A new page goes in `pages.ts` (and its data in `setup.ts`). A change that means to look
+different runs `pnpm test:gates:update` and commits the new baselines; the focused check
+`.atlas/checks/visual-baselines.md` asks whether the diff explains each one. Exit 1 is a
+failed gate, 3 an environment that did not come up (no Docker, a failed build).
+
+Atlas's `test` runs the same way: `node scripts/with-services.mjs pnpm test`.
 
 ## Adding a resource
 
@@ -135,7 +164,8 @@ Copy the shape of `todos`, one layer at a time:
    `Select` takes `aria-labelledby` from its `labelId`).
 6. **Tests.** Service logic against the real database through HTTP
    (`todos.integration.spec.ts`); components against props and events
-   (`TodoItem.spec.ts`); Playwright only for a journey across pages.
+   (`TodoItem.spec.ts`); Playwright only for a journey across pages. A new page
+   goes in the UI gates (`e2e/gates/pages.ts`).
 
 ## Conventions that are not obvious from the code
 

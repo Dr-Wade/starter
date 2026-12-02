@@ -66,12 +66,21 @@ const submit = handleSubmit(async ({ email, password }) => {
         :error="errors.password"
         :label="t('auth.password')"
       >
+        <!-- Password sets aria-expanded/haspopup/controls even with :feedback="false",
+             where there is no popup; they are not allowed on a text input (axe
+             aria-allowed-attr), so input-props clears them. -->
         <Password
           v-model="values.password"
           :feedback="false"
           fluid
           input-id="password"
-          :input-props="{ 'aria-describedby': field.describedBy, autocomplete: 'current-password' }"
+          :input-props="{
+            'aria-describedby': field.describedBy,
+            autocomplete: 'current-password',
+            'aria-expanded': undefined,
+            'aria-haspopup': undefined,
+            'aria-controls': undefined
+          }"
           :invalid="field.invalid"
           toggle-mask
         />
