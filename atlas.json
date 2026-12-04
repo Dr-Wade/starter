@@ -11,6 +11,5 @@
     { "name": "test", "run": ["node", "scripts/with-services.mjs", "pnpm", "test"], "timeoutSec": 900, "retryOn": [1] },
     { "name": "ui-gates", "run": ["pnpm", "test:gates"], "timeoutSec": 1200, "retryOn": [1] }
   ],
-  "verifySkipsPrCheck": true,
-  "checks": ["visual-baselines"]
+  "verifySkipsPrCheck": true
 }

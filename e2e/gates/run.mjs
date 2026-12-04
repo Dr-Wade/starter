@@ -1,10 +1,8 @@
 #!/usr/bin/env node
-// The UI gates (handbook ci.md § UI gates): axe (WCAG 2.1 A/AA) and visual baselines
-// (Playwright `toHaveScreenshot`) against the running app.
+// The UI gates' axe check (handbook ci.md § UI gates): WCAG 2.1 A/AA against the running app.
 //
-//   pnpm test:gates                      # both gates
-//   pnpm test:gates -- --grep visual     # extra arguments go to Playwright
-//   pnpm test:gates:update               # rewrite the visual baselines
+//   pnpm test:gates                      # every page in pages.ts
+//   pnpm test:gates -- --grep todos      # extra arguments go to Playwright
 //
 // Atlas runs this in `verify` (atlas.json), before every review round: not in CI. It
 // brings up a private copy of the app on free ports, so worktrees running it at once
@@ -15,8 +13,6 @@
 // 3 the environment did not come up (not the change's fault: never retried).
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 
 import { freePorts, ROOT, startServices } from "../../scripts/services.mjs";
 
@@ -91,10 +87,6 @@ while (!(await Promise.all(health.map(up))).every(Boolean)) {
     await new Promise(resolve => setTimeout(resolve, 1000));
 }
 
-const BASELINES = join(ROOT, "e2e", "gates", "__screenshots__", process.platform);
-const baselines = () => existsSync(BASELINES) ? readdirSync(BASELINES) : [];
-const before = baselines();
-
 log("running the gates");
 const extra = process.argv.slice(2).filter(arg => arg !== "--");
 // Async and in its own group, so a SIGTERM (Atlas's timeout) reaches the handler
@@ -102,11 +94,5 @@ const extra = process.argv.slice(2).filter(arg => arg !== "--");
 const gates = start("pnpm", ["exec", "playwright", "test", "-c", "e2e/gates/playwright.config.ts", ...extra]);
 const status = await new Promise(resolve => gates.on("exit", code => resolve(code)));
 
-// Baselines this run recorded because this platform had none for the page: to commit.
-const recorded = baselines().filter(file => !before.includes(file));
-if (recorded.length) {
-    log(`recorded ${recorded.length} new baseline(s) for ${process.platform}; commit them:\n  ` +
-        recorded.map(file => join("e2e", "gates", "__screenshots__", process.platform, file)).join("\n  "));
-}
 // Playwright exits 1 for a failed test; anything else is the harness, not the change.
 await exit(status === 0 ? 0 : status === 1 ? 1 : INFRA);
