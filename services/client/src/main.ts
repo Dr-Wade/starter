@@ -1,10 +1,10 @@
 import "./style.css";
-import "primeicons/primeicons.css";
+import "@openvue/openicons/primeicons.css";
 
 import * as Sentry from "@sentry/vue";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
-import PrimeVue from "primevue/config";
-import ToastService from "primevue/toastservice";
+import OpenVue from "openvue/config";
+import ToastService from "openvue/toastservice";
 import { createApp } from "vue";
 
 import { clientConfigGet } from "./api/index.js";
@@ -28,8 +28,8 @@ if (config?.sentryDsn) {
     });
 }
 
-app.use(PrimeVue, {
-    theme: { preset, options: { cssLayer: { name: "primevue", order: "theme, base, primevue" } } }
+app.use(OpenVue, {
+    theme: { preset, options: { cssLayer: { name: "openvue", order: "theme, base, openvue" } } }
 });
 app.use(ToastService);
 app.use(VueQueryPlugin, { queryClient: new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }) });

@@ -92,7 +92,7 @@ project's own notes.
 | `packages/logger` | pino options shared by the API, the worker and scripts. |
 | `services/api` | NestJS 12, `/api/*`. Swagger at `/api/docs`. |
 | `services/worker` | NestJS application context running the BullMQ processors. No HTTP. |
-| `services/client` | Vue 3 SPA: PrimeVue 4, Tailwind 4, TanStack Query, the generated SDK in `src/api`. |
+| `services/client` | Vue 3 SPA: OpenVue 1 (the MIT fork of PrimeVue 4), Tailwind 4, TanStack Query, the generated SDK in `src/api`. |
 | `e2e/` | Playwright journeys against the built client and the real API. |
 | `e2e/gates/` | The UI gates: axe and visual baselines, run by Atlas's `verify` (`pnpm test:gates`). |
 | `scripts/services.mjs` | A private, migrated Postgres and Redis on free ports, for the gates and Atlas's `test`. |
@@ -160,7 +160,7 @@ Copy the shape of `todos`, one layer at a time:
    Another user's row must answer exactly like a missing one: 404.
 5. **Client.** `pnpm openapi`, then use the generated `xxxOptions()` /
    `xxxMutation()` with TanStack Query. Forms use `useForm` with the contract's
-   schema and `FormField` for the label, hint and error wiring (a PrimeVue
+   schema and `FormField` for the label, hint and error wiring (an OpenVue
    `Select` takes `aria-labelledby` from its `labelId`).
 6. **Tests.** Service logic against the real database through HTTP
    (`todos.integration.spec.ts`); components against props and events
@@ -200,7 +200,6 @@ Copy the shape of `todos`, one layer at a time:
 
 | What | Held at | Why | Lift when |
 | --- | --- | --- | --- |
-| PrimeVue, `@primeuix/themes`, `primeicons` | 4 / 2 / 7 | Their next majors are no longer MIT (PrimeUI licence, a key per project). Renovate will not propose them. | A deliberate decision to license, or to change library |
 | Root `typescript` | 6.0 | typescript-eslint runs from the root and supports < 6.1. The workspaces use 7. | typescript-eslint supports TypeScript 7 |
 | `vue-tsc` via `scripts/vue-tsc.mjs` | — | vue-tsc patches the JavaScript compiler, which TypeScript 7 does not ship; the script hands it `@typescript/typescript6`. | vue-tsc runs on TypeScript 7: call it directly |
 | `@hey-api/openapi-ts` | a `next` snapshot | 0.99.0 crashes on TypeScript 7 (`ts.SyntaxKind` is gone). | A stable release supports TypeScript 7 |

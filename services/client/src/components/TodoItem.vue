@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import Button from "primevue/button";
-import Checkbox from "primevue/checkbox";
+import Button from "openvue/button";
+import Checkbox from "openvue/checkbox";
 import { useI18n } from "vue-i18n";
 
 import type { Todo } from "../api/index.js";

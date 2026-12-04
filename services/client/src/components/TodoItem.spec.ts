@@ -1,5 +1,5 @@
 import { mount } from "@vue/test-utils";
-import PrimeVue from "primevue/config";
+import OpenVue from "openvue/config";
 import { describe, expect, it } from "vitest";
 
 import type { Todo } from "../api/index.js";
@@ -19,7 +19,7 @@ const todo: Todo = {
 // mocked API is also a component test; Playwright is for journeys (e2e/).
 const render = (props: Partial<Todo> = {}) => mount(TodoItem, {
     props: { todo: { ...todo, ...props } },
-    global: { plugins: [PrimeVue, i18n] }
+    global: { plugins: [OpenVue, i18n] }
 });
 
 describe("TodoItem", () => {

@@ -10,13 +10,13 @@
         "openapi:generate": "openapi-ts"
     },
     "dependencies": {
-        "@primeuix/themes": "^2.0.3",
+        "@openvue/openicons": "^1.4.0",
+        "@openvue/themes": "^1.2.0",
         "@sentry/vue": "^11.10.0",
         "@starter/schemas": "workspace:*",
         "@tanstack/vue-query": "^5.105.3",
         "better-auth": "^1.7.0",
-        "primeicons": "^7.0.0",
-        "primevue": "^4.5.5",
+        "openvue": "^1.2.0",
         "vue": "^3.5.44",
         "vue-i18n": "^11.4.18",
         "vue-router": "^5.4.0",

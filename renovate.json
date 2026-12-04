@@ -12,12 +12,6 @@
             "groupName": "minor and patch"
         },
         {
-            "description": "PrimeVue 5, @primeuix/themes 3 and primeicons 8 are no longer MIT (PrimeUI licence, key required). Stay on the last MIT majors.",
-            "matchPackageNames": ["primevue", "@primevue/**", "@primeuix/themes", "primeicons"],
-            "matchUpdateTypes": ["major"],
-            "enabled": false
-        },
-        {
             "description": "The root TypeScript is the one typescript-eslint loads, and it supports < 6.1 only. The workspaces run TypeScript 7.",
             "matchPackageNames": ["typescript"],
             "matchFileNames": ["package.json"],

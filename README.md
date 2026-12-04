@@ -3,7 +3,7 @@
 <!-- starter:begin -->
 A template for a new project on the [handbook](https://github.com/Dr-Wade/handbook)'s
 stack, with a small to-do app that runs through every layer: Prisma model, NestJS
-module, Zod contract, OpenAPI, generated client, TanStack Query, PrimeVue page, a
+module, Zod contract, OpenAPI, generated client, TanStack Query, OpenVue page, a
 BullMQ job, and tests at each level.
 
 Start a project from it: `gh repo create <owner>/<name> --template Dr-Wade/starter`,
@@ -28,7 +28,7 @@ The app is on the `CLIENT_PORT` from `.env`, the API's documentation on
 | | |
 | --- | --- |
 | API | NestJS 12, Prisma 7, better-auth, BullMQ 6, Zod 4 |
-| Client | Vue 3.5, PrimeVue 4, Tailwind 4, TanStack Query, vue-i18n |
+| Client | Vue 3.5, OpenVue 1, Tailwind 4, TanStack Query, vue-i18n |
 | Tests | Vitest 5, Playwright |
 | Deploy | Docker images on GHCR, Dokploy |
 

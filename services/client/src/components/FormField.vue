@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import Message from "primevue/message";
+import Message from "openvue/message";
 import { computed } from "vue";
 
 // A label, the control, an optional hint and the field's error, wired together
 // for assistive technology: the control gets `aria-describedby` pointing at the
 // hint and the error, and `invalid` while there is one. A control that is not
-// an <input> (PrimeVue's Select is a span with role="combobox") cannot be named
+// an <input> (OpenVue's Select is a span with role="combobox") cannot be named
 // by `<label for>`: give it `aria-labelledby` from the slot's `labelId`.
 const props = defineProps<{
     id: string
