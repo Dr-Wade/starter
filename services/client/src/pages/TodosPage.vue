@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { TodoCreate } from "@starter/schemas";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import Button from "primevue/button";
-import DatePicker from "primevue/datepicker";
-import InputText from "primevue/inputtext";
-import Message from "primevue/message";
-import Skeleton from "primevue/skeleton";
-import { useToast } from "primevue/usetoast";
+import Button from "openvue/button";
+import DatePicker from "openvue/datepicker";
+import InputText from "openvue/inputtext";
+import Message from "openvue/message";
+import Skeleton from "openvue/skeleton";
+import { useToast } from "openvue/usetoast";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { z } from "zod";

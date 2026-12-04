@@ -1,5 +1,5 @@
-import { definePreset } from "@primeuix/themes";
-import Aura from "@primeuix/themes/aura";
+import { definePreset } from "@openvue/themes";
+import Aura from "@openvue/themes/aura";
 
 // Message text in a severity's 700 shade: Aura's 600s are under WCAG AA's 4.5:1 on
 // white for small text (red 4.2, green 3.3, yellow 2.9). The UI gates' axe check

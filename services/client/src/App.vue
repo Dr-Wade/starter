@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Toast from "primevue/toast";
+import Toast from "openvue/toast";
 </script>
 
 <template>
