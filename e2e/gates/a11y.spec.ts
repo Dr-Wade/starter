@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { PAGES, settle, USER_STATE } from "./pages.js";
 
-// Gate 1: axe (WCAG 2.1 A + AA, contrast included) on every page in pages.ts, at
+// Axe (WCAG 2.1 A + AA, contrast included) on every page in pages.ts, at
 // desktop and phone width. A violation names the rule, the element and why. A rule
 // disabled here carries its reason on the line above it.
 

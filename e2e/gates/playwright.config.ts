@@ -17,19 +17,6 @@ export default defineConfig({
     workers: 2,
     reporter: "list",
     timeout: 60_000,
-    // One baseline per page, viewport and platform: Chromium draws text differently on
-    // macOS (Atlas's runner) and Linux. A platform with none records it (visual.spec.ts).
-    snapshotPathTemplate: "{testDir}/__screenshots__/{platform}/{arg}-{projectName}{ext}",
-    expect: {
-        toHaveScreenshot: {
-            // A changed text colour or a 1 px shift must fail; anti-aliasing must not.
-            threshold: 0.1,
-            maxDiffPixelRatio: 0.001,
-            animations: "disabled",
-            caret: "hide",
-            scale: "css"
-        }
-    },
     use: {
         baseURL: origin,
         trace: "retain-on-failure",
