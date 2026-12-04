@@ -214,7 +214,8 @@ Shaped by the handbook's `ci.md` and `deploy.md`:
   push to `main` (through `deploy.yml`) and on a PR labelled `full-ci`.
 - `deploy.yml`: after the full suite, one image per changed service
   (`docker build --target api|worker|client`) to
-  `ghcr.io/<owner>/<repo>/<service>`, then a Dokploy redeploy. It needs the
+  `ghcr.io/<owner>/<repo>/<service>` (lower-cased: registries refuse capitals),
+  then a Dokploy redeploy. It needs the
   variables `DOKPLOY_URL`, `DOKPLOY_API_APP_ID`, `DOKPLOY_WORKER_APP_ID` and
   `DOKPLOY_CLIENT_APP_ID`, and the secret `DOKPLOY_TOKEN`. Without
   `DOKPLOY_URL` it stops after the suite.
