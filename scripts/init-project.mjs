@@ -103,6 +103,7 @@ try {
 console.log(`\nFiles that still mention "starter" (decide each one):\n${leftovers}`);
 // Local only: the Docker services' own credentials, never a deployed value.
 console.log(`
+.infisical.yaml names no Infisical instance or project yet: CLAUDE.md, "Starting a project from this", step 5.
 Infisical, environment local, folder /${name} (then \`pnpm env:pull\`):
   DATABASE_URL=postgresql://${dbName}:${dbName}@localhost:${base + 3}/${dbName}
   REDIS_URL=redis://localhost:${base + 4}`);

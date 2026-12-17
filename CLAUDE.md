@@ -72,17 +72,19 @@ project's own notes.
 4. **`renovate.json`.** It keeps the starter current. In a project, each
    Renovate PR runs the PR check: keep it only if the user wants that.
 5. **Configuration in Infisical** (the handbook's `deploy.md` § Configuration).
-   The repo stores no value and GitHub no secret. Which Infisical project:
-   the personal one for a project of the user's own (what `.infisical.yaml`
-   names), the client's for a client's project (change `project-id` there,
-   `vault_provider` in `deploy.yml` to that Dokploy's provider for it, and
-   the variables below to that project's values). Then:
+   The repo stores no value and GitHub no secret, and the template names no
+   Infisical instance or project: ask the user which project the new one
+   belongs to (one per client; the user's own projects share one). Then:
    - **Agent:** set the Actions variables `INFISICAL_URL`,
-     `INFISICAL_PROJECT_ID` and `INFISICAL_IDENTITY_ID` (the CI machine
-     identity's id: copy them from another repo of the same project with
-     `gh variable list`), and `DOKPLOY_URL` with one `DOKPLOY_<SERVICE>_APP_ID`
-     per Dokploy application, once those exist. Never a `DOKPLOY_TOKEN`
-     secret: the deploy reads it from Infisical's `ci:/`.
+     `INFISICAL_PROJECT_ID`, `INFISICAL_IDENTITY_ID` (the CI machine
+     identity's id) and `DOKPLOY_VAULT_PROVIDER` (the Dokploy secrets
+     provider for that project's `production`), copying them from another
+     repo of the same project with `gh variable list`, and `DOKPLOY_URL` with
+     one `DOKPLOY_<SERVICE>_APP_ID` per Dokploy application, once those exist.
+     Never a `DOKPLOY_TOKEN` secret: the deploy reads it from Infisical's
+     `ci:/`. Add `general.domain` (`INFISICAL_URL`) and
+     `secrets-management.project-id` (`INFISICAL_PROJECT_ID`) to
+     `.infisical.yaml`, as its comment shows.
    - **The user, in Infisical** (an agent never enters a value): add the repo
      and `main` to the CI identity's OIDC claims, or no workflow of the repo
      can log in; create the folders `/<name>` in `local` with the values
@@ -244,8 +246,8 @@ Shaped by the handbook's `ci.md` and `deploy.md`:
   `ghcr.io/<owner>/<repo>/<service>` (lower-cased: registries refuse capitals),
   then a Dokploy redeploy. It needs the
   variables `DOKPLOY_URL`, `DOKPLOY_API_APP_ID`, `DOKPLOY_WORKER_APP_ID`,
-  `DOKPLOY_CLIENT_APP_ID`, `INFISICAL_URL`, `INFISICAL_PROJECT_ID` and
-  `INFISICAL_IDENTITY_ID`, and no secret: the job logs in to Infisical with its
+  `DOKPLOY_CLIENT_APP_ID`, `DOKPLOY_VAULT_PROVIDER`, `INFISICAL_URL`,
+  `INFISICAL_PROJECT_ID` and `INFISICAL_IDENTITY_ID`, and no secret: the job logs in to Infisical with its
   GitHub OIDC token and reads `DOKPLOY_TOKEN` from `ci:/`. Without
   `DOKPLOY_URL` it stops after the suite.
 

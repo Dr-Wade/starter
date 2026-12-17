@@ -10,8 +10,8 @@
 # DOKPLOY_TOKEN from the ci environment; the deploy then writes each app's
 # Dokploy env as one vault reference per secret in its Infisical folder,
 # /starter/<service> (each importing /starter/_shared). Variables:
-# DOKPLOY_URL, DOKPLOY_<SERVICE>_APP_ID, INFISICAL_URL, INFISICAL_PROJECT_ID,
-# INFISICAL_IDENTITY_ID.
+# DOKPLOY_URL, DOKPLOY_<SERVICE>_APP_ID, DOKPLOY_VAULT_PROVIDER, INFISICAL_URL,
+# INFISICAL_PROJECT_ID, INFISICAL_IDENTITY_ID.
 name: Deploy
 
 on:
@@ -68,7 +68,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
-      # Registry names are lower case; the owner may not be (Dr-Wade, Adalen-Truck).
+      # Registry names are lower case; the owner may not be (Dr-Wade).
       - name: Image name
         id: image
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.service }}" >> "$GITHUB_OUTPUT"
@@ -115,7 +115,7 @@ jobs:
           infisical_project_id: ${{ vars.INFISICAL_PROJECT_ID }}
           infisical_environment: production
           infisical_path: /starter/${{ matrix.service }}
-          # The Dokploy provider reading that Infisical project's production
-          # environment. A client's project has its own.
-          vault_provider: infisical-personal-production
+          # The Dokploy secrets provider that reads this Infisical project's
+          # production environment.
+          vault_provider: ${{ vars.DOKPLOY_VAULT_PROVIDER }}
           required_env_file: ${{ matrix.service != 'client' && format('.github/env-required/{0}.json', matrix.service) || '' }}

@@ -1,11 +1,15 @@
 # The Infisical CLI's defaults for this repo, so `infisical run` and
 # `infisical export` need no flags (the handbook's deploy.md § Configuration).
 # Local development reads one flat folder: every service shares the root .env.
-# A client's project points project-id at that client's Infisical project.
+#
+# The template names no instance and no project: the CLI uses the instance you
+# logged in to and the project in INFISICAL_PROJECT_ID. A project made from it
+# adds both here (CLAUDE.md, "Starting a project from this"):
+#   general:
+#     domain: <INFISICAL_URL>
+#   secrets-management:
+#     project-id: <INFISICAL_PROJECT_ID>
 version: 1
-general:
-  domain: https://infisical.tombre.fr
 secrets-management:
-  project-id: 3243ca8d-e248-4038-9afd-9ad1e0f2c6b5
   environment: local
   secret-path: /starter
