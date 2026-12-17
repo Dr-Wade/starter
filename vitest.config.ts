@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { availableParallelism } from "node:os";
 
 import { defineConfig } from "vitest/config";
 
@@ -8,8 +9,14 @@ if (existsSync(".env")) {
 }
 process.env.NODE_ENV = "test";
 
+// Vitest's default, cores − 1, is a single worker on a private repo's 2-vCPU runner
+// (see the handbook's ci.md). Set on the client project too: a project that extends
+// a file does not take the root's value, and Vitest refuses projects that differ.
+const maxWorkers = process.env.CI ? availableParallelism() : undefined;
+
 export default defineConfig({
     test: {
+        maxWorkers,
         projects: [
             {
                 test: {
@@ -23,6 +30,7 @@ export default defineConfig({
                 extends: "./services/client/vite.config.ts",
                 test: {
                     name: "client",
+                    maxWorkers,
                     environment: "happy-dom",
                     include: ["services/client/src/**/*.spec.ts"]
                 }
