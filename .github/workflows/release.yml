@@ -14,7 +14,7 @@
 # /starter/<service> (each importing /starter/_shared). Variables:
 # DOKPLOY_URL, DOKPLOY_<SERVICE>_APP_ID, DOKPLOY_VAULT_PROVIDER, INFISICAL_URL,
 # INFISICAL_PROJECT_ID, INFISICAL_IDENTITY_ID.
-name: Deploy
+name: Release
 
 on:
   push:
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   suite:
-    uses: ./.github/workflows/build.yml
+    uses: ./.github/workflows/suite.yml
 
   changes:
     if: vars.DOKPLOY_URL != ''
@@ -43,9 +43,9 @@ jobs:
         id: filter
         with:
           filters: |
-            api: ["services/api/**", "packages/**", "pnpm-lock.yaml", "Dockerfile", ".github/workflows/deploy.yml"]
-            worker: ["services/worker/**", "packages/database/**", "packages/logger/**", "packages/queues/**", "pnpm-lock.yaml", "Dockerfile", ".github/workflows/deploy.yml"]
-            client: ["services/client/**", "packages/schemas/**", "pnpm-lock.yaml", "Dockerfile", ".github/workflows/deploy.yml"]
+            api: ["services/api/**", "packages/**", "pnpm-lock.yaml", "Dockerfile", ".github/workflows/release.yml"]
+            worker: ["services/worker/**", "packages/database/**", "packages/logger/**", "packages/queues/**", "pnpm-lock.yaml", "Dockerfile", ".github/workflows/release.yml"]
+            client: ["services/client/**", "packages/schemas/**", "pnpm-lock.yaml", "Dockerfile", ".github/workflows/release.yml"]
 
   # Beside the suite, not after it: the image is pushed as ci-<sha> only.
   image:

@@ -1,5 +1,5 @@
 # The PR check: one job, under two minutes, only what the PR can break.
-# No coverage, no E2E, no images; those run on push (build.yml).
+# No coverage, no E2E, no images; those run on push (suite.yml).
 # See the handbook's ci.md.
 name: PR check
 

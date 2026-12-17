@@ -41,9 +41,9 @@ const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclud
     .split("\n")
     .filter(file => file && file !== "pnpm-lock.yaml" && file !== "scripts/init-project.mjs" && !/\.(png|ico|jpg|woff2?)$/.test(file));
 // Where "starter" names the database or its user rather than a package.
-const DATABASE_FILES = new Set(["docker-compose.yaml", ".github/workflows/pr-check.yml", ".github/workflows/build.yml", "scripts/services.mjs"]);
+const DATABASE_FILES = new Set(["docker-compose.yaml", ".github/workflows/pr-check.yml", ".github/workflows/suite.yml", "scripts/services.mjs"]);
 // Where "/starter" is the Infisical folder (/<repo>, deploy.md § Configuration).
-const INFISICAL_FILES = new Set([".infisical.yaml", ".github/workflows/deploy.yml"]);
+const INFISICAL_FILES = new Set([".infisical.yaml", ".github/workflows/release.yml"]);
 
 const changed = [];
 for (const file of files) {

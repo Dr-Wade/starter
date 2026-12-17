@@ -1,5 +1,5 @@
 # The full suite: every test with coverage thresholds, E2E against the built
-# app, the OpenAPI drift check. Called by deploy.yml, which publishes only
+# app, the OpenAPI drift check. Called by release.yml, which deploys only
 # after it passed, and by a PR labelled `full-ci`.
 name: Full suite
 
