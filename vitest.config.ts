@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { availableParallelism } from "node:os";
 
 import { defineConfig } from "vitest/config";
 
@@ -10,6 +11,9 @@ process.env.NODE_ENV = "test";
 
 export default defineConfig({
     test: {
+        // Vitest's default, cores − 1, is a single worker on a private repo's
+        // 2-vCPU runner (see the handbook's ci.md). Global, so set here.
+        maxWorkers: process.env.CI ? availableParallelism() : undefined,
         projects: [
             {
                 test: {
