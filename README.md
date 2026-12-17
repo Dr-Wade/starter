@@ -13,17 +13,22 @@ whole procedure, and an agent can follow it on its own.
 
 ## Develop
 
-Needs Node 26, pnpm (the version in `package.json`) and Docker.
+Needs Node 26, pnpm (the version in `package.json`), Docker and the
+[Infisical CLI](https://infisical.com/docs/cli/overview), logged in once
+(`infisical login --domain <instance>`; `.infisical.yaml` names the instance,
+project and folder).
 
 ```sh
-cp .env.example .env
 pnpm install
+pnpm env:pull            # the root .env from Infisical's local environment
 pnpm db:up && pnpm db:migrate
-pnpm dev
+pnpm dev                 # or, without a .env: infisical run -- pnpm dev
 ```
 
-The app is on the `CLIENT_PORT` from `.env`, the API's documentation on
-`/api/docs`. `pnpm check` runs lint, typecheck and tests.
+The configuration lives in Infisical, never in the repo: the services' Zod
+schemas (`services/api/src/config/app-config.ts`, `services/worker/src/config.ts`)
+list the variables. The app is on the `CLIENT_PORT` (4311 unless set), the
+API's documentation on `/api/docs`. `pnpm check` runs lint, typecheck and tests.
 
 | | |
 | --- | --- |
