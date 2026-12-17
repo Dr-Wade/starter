@@ -241,10 +241,11 @@ Shaped by the handbook's `ci.md` and `deploy.md`:
 - `pr-check.yml`: one job, only what the PR touches, no coverage, no E2E.
 - `build.yml`: the full suite, with coverage thresholds and E2E. Runs on every
   push to `main` (through `deploy.yml`) and on a PR labelled `full-ci`.
-- `deploy.yml`: after the full suite, one image per changed service
+- `deploy.yml`: beside the full suite, one image per changed service
   (`docker build --target api|worker|client`) to
   `ghcr.io/<owner>/<repo>/<service>` (lower-cased: registries refuse capitals),
-  then a Dokploy redeploy. It needs the
+  pushed as `ci-<sha>`; once the suite passed, the deploy job tags it `<sha>`
+  and `latest` (a re-tag, not a rebuild) and redeploys it in Dokploy. It needs the
   variables `DOKPLOY_URL`, `DOKPLOY_API_APP_ID`, `DOKPLOY_WORKER_APP_ID`,
   `DOKPLOY_CLIENT_APP_ID`, `DOKPLOY_VAULT_PROVIDER`, `INFISICAL_URL`,
   `INFISICAL_PROJECT_ID` and `INFISICAL_IDENTITY_ID`, and no secret: the job logs in to Infisical with its
