@@ -5,17 +5,28 @@ import { z } from "zod";
 const unsetIfEmpty = <T extends z.ZodType>(schema: T) => z.preprocess(v => (v === "" ? undefined : v), schema);
 const optional = unsetIfEmpty(z.string().optional());
 
-const EnvSchema = z.object({
+/** As the API's: a deploy must set these; elsewhere APP_URL defaults to the dev client. */
+export const REQUIRED_IN_PRODUCTION = ["APP_URL"] as const;
+
+/** `.github/env-required/worker.json` lists what has no default here, plus REQUIRED_IN_PRODUCTION (config.spec.ts). */
+export const baseSchema = z.object({
     NODE_ENV: unsetIfEmpty(z.enum(["development", "test", "production"]).default("development")),
     DATABASE_URL: z.url(),
     REDIS_URL: z.url(),
-    APP_URL: unsetIfEmpty(z.url().default("http://localhost:4311")),
+    APP_URL: unsetIfEmpty(z.url().optional()),
     SMTP_HOST: optional,
     SMTP_PORT: unsetIfEmpty(z.coerce.number().int().positive().default(587)),
     SMTP_USER: optional,
     SMTP_PASS: optional,
     SMTP_FROM: unsetIfEmpty(z.string().default("noreply@example.invalid"))
 });
+
+const EnvSchema = baseSchema.superRefine((env, ctx) => {
+    if (env.NODE_ENV !== "production") return;
+    for (const name of REQUIRED_IN_PRODUCTION) {
+        if (env[name] === undefined) ctx.addIssue({ code: "custom", path: [name], message: "required in production" });
+    }
+}).transform(env => ({ ...env, APP_URL: env.APP_URL ?? "http://localhost:4311" }));
 
 export type Env = z.infer<typeof EnvSchema>;
 

@@ -21,6 +21,7 @@
         "e2e": "playwright test",
         "test:gates": "node e2e/gates/run.mjs",
         "check": "pnpm build:packages && pnpm lint && pnpm typecheck && pnpm test",
+        "env:pull": "sh -c 'umask 077 && infisical export --format=dotenv > .env.tmp && mv .env.tmp .env'",
         "db:up": "docker compose up -d --wait",
         "db:down": "docker compose down",
         "db:migrate": "pnpm --filter @starter/database migrate:dev",

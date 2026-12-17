@@ -3,8 +3,9 @@
 //   pnpm init-project <name> ["Display name"]
 //
 // Renames the @starter/* packages, the queue prefix, the database and the
-// titles, gives the project a port band of its own, removes README's template
-// blurb, refreshes the lockfile, and lists what still says "starter". It
+// titles and the Infisical folder, gives the project a port band of its own,
+// removes README's template blurb, refreshes the lockfile, lists what still
+// says "starter", and prints the values Infisical's `local` folder needs. It
 // leaves CLAUDE.md's "Starting a project from this" in place: its remaining
 // steps (the worker, the todo example) are decisions for whoever runs it, and
 // the last one replaces the section.
@@ -40,10 +41,12 @@ const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclud
     .split("\n")
     .filter(file => file && file !== "pnpm-lock.yaml" && file !== "scripts/init-project.mjs" && !/\.(png|ico|jpg|woff2?)$/.test(file));
 // Where "starter" names the database or its user rather than a package.
-const DATABASE_FILES = new Set(["docker-compose.yaml", ".env.example", ".github/workflows/pr-check.yml", ".github/workflows/build.yml", "scripts/services.mjs"]);
+const DATABASE_FILES = new Set(["docker-compose.yaml", ".github/workflows/pr-check.yml", ".github/workflows/build.yml", "scripts/services.mjs"]);
+// Where "/starter" is the Infisical folder (/<repo>, deploy.md § Configuration).
+const INFISICAL_FILES = new Set([".infisical.yaml", ".github/workflows/deploy.yml"]);
 
 const changed = [];
-for (const file of [...files, ".env"]) {
+for (const file of files) {
     let text;
     try {
         text = readFileSync(file, "utf8");
@@ -65,11 +68,15 @@ for (const file of [...files, ".env"]) {
     if (file === "services/client/index.html" || file.startsWith("services/client/src/locales/")) {
         next = next.replace(/<title>Starter<\/title>/, `<title>${title}</title>`).replace(/"name": "Starter"/, `"name": "${title}"`);
     }
-    if (DATABASE_FILES.has(file) || file === ".env") {
+    if (DATABASE_FILES.has(file)) {
         next = next.replace(/\bstarter\b/g, dbName);
     }
+    if (INFISICAL_FILES.has(file)) {
+        next = next.replaceAll("/starter", `/${name}`);
+    }
     if (file === "CLAUDE.md") {
-        next = next.replace(/^# Starter — agent notes$/m, `# ${title} — agent notes`);
+        next = next.replace(/^# Starter — agent notes$/m, `# ${title} — agent notes`)
+            .replace(/`\/starter\b/g, `\`/${name}`);
     }
     if (file === "README.md") {
         next = next.replace(/^# Starter$/m, `# ${title}`)
@@ -94,6 +101,9 @@ try {
     // git grep exits 1 when nothing matches.
 }
 console.log(`\nFiles that still mention "starter" (decide each one):\n${leftovers}`);
-if (changed.includes(".env")) {
-    console.log("\n.env was rewritten too: the database name and the ports changed. Run `pnpm db:down` first if the starter's containers are up.");
-}
+// Local only: the Docker services' own credentials, never a deployed value.
+console.log(`
+.infisical.yaml names no Infisical instance or project yet: CLAUDE.md, "Starting a project from this", step 5.
+Infisical, environment local, folder /${name} (then \`pnpm env:pull\`):
+  DATABASE_URL=postgresql://${dbName}:${dbName}@localhost:${base + 3}/${dbName}
+  REDIS_URL=redis://localhost:${base + 4}`);

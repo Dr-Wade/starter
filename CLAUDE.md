@@ -23,9 +23,10 @@ project's own notes.
    ```
 
    `init-project` renames the `@starter/*` packages, the queue prefix, the
-   database and the titles, picks a port band from the name, removes
-   README's template blurb, runs `pnpm install`, lists what still says
-   "starter", and deletes itself. It writes the display name into both
+   database, the titles and the Infisical folder, picks a port band from the
+   name, removes README's template blurb, runs `pnpm install`, lists what
+   still says "starter", prints the two values Infisical's `local` folder
+   needs, and deletes itself. It writes the display name into both
    locales: translate `app.name` in `fr.json` if it should differ.
 2. **The worker.** Keep it only for slow work (mail, imports, webhooks,
    batch jobs). To remove it:
@@ -40,10 +41,11 @@ project's own notes.
    - `Dockerfile`: the worker and queues `COPY` lines, the worker
      `pnpm deploy`, the `worker` target, the queues import in the API's check;
    - `deploy.yml`: the `worker` filter (and `DOKPLOY_WORKER_APP_ID` in the
-     notes below); `docker-compose.yaml`: the `redis` service; workflows:
+     notes below); `.github/env-required/worker.json`, and `REDIS_URL` in
+     `api.json`; `docker-compose.yaml`: the `redis` service; workflows:
      `REDIS_URL`; `package.json`: `dev:worker`; `vitest.config.ts`: `worker`
      in the include glob; `pnpm-workspace.yaml`: `msgpackr-extract`;
-     `.env.example`: `REDIS_URL`, `REDIS_PORT` and `SMTP_*`;
+     Infisical: the `worker` folder, and `REDIS_URL` wherever it is set;
    - this file and README: every paragraph about the worker, queues or Redis.
 
    Then `git grep -inE "worker|queue|redis|bullmq|smtp"` must show only
@@ -69,14 +71,41 @@ project's own notes.
    applied migration) and the generated client.
 4. **`renovate.json`.** It keeps the starter current. In a project, each
    Renovate PR runs the PR check: keep it only if the user wants that.
-5. **Prove it.** `cp .env.example .env && pnpm db:up && pnpm db:deploy`, then
+5. **Configuration in Infisical** (the handbook's `deploy.md` § Configuration).
+   The repo stores no value and GitHub no secret, and the template names no
+   Infisical instance or project: ask the user which project the new one
+   belongs to (one per client; the user's own projects share one). Then:
+   - **Agent:** set the Actions variables `INFISICAL_URL`,
+     `INFISICAL_PROJECT_ID`, `INFISICAL_IDENTITY_ID` (the CI machine
+     identity's id) and `DOKPLOY_VAULT_PROVIDER` (the Dokploy secrets
+     provider for that project's `production`), copying them from another
+     repo of the same project with `gh variable list`, and `DOKPLOY_URL` with
+     one `DOKPLOY_<SERVICE>_APP_ID` per Dokploy application, once those exist.
+     Never a `DOKPLOY_TOKEN` secret: the deploy reads it from Infisical's
+     `ci:/`. Add `general.domain` (`INFISICAL_URL`) and
+     `secrets-management.project-id` (`INFISICAL_PROJECT_ID`) to
+     `.infisical.yaml`, as its comment shows.
+   - **The user, in Infisical** (an agent never enters a value): add the repo
+     and `main` to the CI identity's OIDC claims, or no workflow of the repo
+     can log in; create the folders `/<name>` in `local` with the values
+     `init-project` printed, and `/<name>/_shared`, `/<name>/api`,
+     `/<name>/worker` in `production`, each app folder importing `_shared`.
+     The names a deploy needs are in `.github/env-required/<service>.json`
+     (`DATABASE_URL`, `REDIS_URL` and `APP_URL` in `_shared`,
+     `BETTER_AUTH_SECRET` in `api`); the optional ones are in the schemas.
+     Ask the user to do this; it blocks `pnpm env:pull` and the first deploy.
+   - **Every developer machine**, once: the
+     [Infisical CLI](https://infisical.com/docs/cli/overview) and
+     `infisical login --domain <INFISICAL_URL>`. Then `pnpm env:pull` writes
+     the root `.env` (mode 600, gitignored).
+6. **Prove it.** `pnpm env:pull && pnpm db:up && pnpm db:deploy`, then
    `pnpm check`, `pnpm test:coverage` (the full suite's thresholds, which
    `check` does not run), `pnpm build && pnpm e2e`, `pnpm test:gates`, and
    `docker build --target api .` (and each other target).
-6. **Replace this section** with the project's own notes: what it is for,
+7. **Replace this section** with the project's own notes: what it is for,
    its domain vocabulary, its environments, and anything here it does
    differently.
-7. **Before the first push**, say what it will cost (see the handbook's
+8. **Before the first push**, say what it will cost (see the handbook's
    `ci.md`): on a private repo every push to a PR or to `main` is a billed run.
 <!-- starter:end -->
 
@@ -98,6 +127,7 @@ project's own notes.
 ## Commands
 
 ```sh
+pnpm env:pull           # the root .env from Infisical (local); pull again after a change there
 pnpm db:up              # Postgres + Redis in Docker, on the project's own ports
 pnpm db:migrate         # prisma migrate dev: a migration from the schema, interactive
 pnpm db:migration <name> # the same SQL without prompts, for agents; then pnpm db:deploy
@@ -108,9 +138,13 @@ pnpm build && pnpm e2e  # Playwright, against vite preview and the built API
 pnpm test:gates         # axe on a private copy of the app (Atlas verify)
 ```
 
-The API and the client run on the ports in `.env`; the dev server proxies
-`/api` to the API, the way the reverse proxy does in production. One `.env` at
-the root serves every service.
+The API and the client run on the project's ports (the schemas' and
+`vite.config.ts`'s defaults, or `.env`); the dev server proxies `/api` to the
+API, the way the reverse proxy does in production. One `.env` at the root
+serves every service. It is written by `pnpm env:pull` from Infisical's
+`local` environment (folder in `.infisical.yaml`) and never edited by hand: a
+change goes in Infisical, then pull again. `infisical run -- pnpm dev` reads
+the same folder without a file.
 
 ## UI gates
 
@@ -169,11 +203,16 @@ Copy the shape of `todos`, one layer at a time:
 - **Generated, never edited:** `services/client/src/api/` and
   `services/api/openapi.json`. Both are committed, so the client builds
   without a running API; CI fails when they are stale.
-- **Configuration is read on first use** (`AppConfig`, `WorkerConfig`). A new
-  variable goes in the Zod schema there and in `.env.example`. Optional
-  integrations (Sentry, SMTP) do nothing when unset, so the app boots and tests
-  run with an empty environment. Production refuses to start without
-  `BETTER_AUTH_SECRET`.
+- **Configuration is read on first use** (`AppConfig`, `WorkerConfig`), and
+  the Zod schema there is the list of variables: there is no `.env.example`.
+  Optional integrations (Sentry, SMTP) do nothing when unset, so the app boots
+  and tests run with an empty environment. A setting that differs between
+  environments has no default in production (`REQUIRED_IN_PRODUCTION`:
+  `APP_URL`, and `BETTER_AUTH_SECRET` for the API), so a deploy without it
+  refuses to start. A variable a deploy must set also goes in
+  `.github/env-required/<service>.json` (the config spec fails until the two
+  agree), and its value in each Infisical environment: the schema is an
+  agent's change, the value a person's.
 - **One Redis client per process**, created by `createRedisClient` and closed
   on shutdown. BullMQ 6 in an ES module cannot build its own from options.
 - **Every queue and worker uses `QUEUE_PREFIX`.** Through
@@ -206,16 +245,23 @@ Shaped by the handbook's `ci.md` and `deploy.md`:
   (`docker build --target api|worker|client`) to
   `ghcr.io/<owner>/<repo>/<service>` (lower-cased: registries refuse capitals),
   then a Dokploy redeploy. It needs the
-  variables `DOKPLOY_URL`, `DOKPLOY_API_APP_ID`, `DOKPLOY_WORKER_APP_ID` and
-  `DOKPLOY_CLIENT_APP_ID`, and the secret `DOKPLOY_TOKEN`. Without
+  variables `DOKPLOY_URL`, `DOKPLOY_API_APP_ID`, `DOKPLOY_WORKER_APP_ID`,
+  `DOKPLOY_CLIENT_APP_ID`, `DOKPLOY_VAULT_PROVIDER`, `INFISICAL_URL`,
+  `INFISICAL_PROJECT_ID` and `INFISICAL_IDENTITY_ID`, and no secret: the job logs in to Infisical with its
+  GitHub OIDC token and reads `DOKPLOY_TOKEN` from `ci:/`. Without
   `DOKPLOY_URL` it stops after the suite.
 
 In Dokploy, one application per service, its source the image's `latest` tag.
 The domain routes `/api` to the API on port 3000, everything else to the client
-on port 80. The API and the worker take `DATABASE_URL`, `REDIS_URL` and
-`APP_URL`; the API also takes `BETTER_AUTH_SECRET` (and optionally `SENTRY_DSN`,
-`SENTRY_CLIENT_DSN`), the worker the `SMTP_*` variables. The API applies
-pending migrations when it starts.
+on port 80. **Dokploy's env is written by the deploy, never by hand**: before
+each redeploy of the API or the worker, the deploy step writes its env as one
+vault reference per secret in Infisical's `production` folder
+`/starter/<service>` (which imports `/starter/_shared`), and fails first when
+the folder lacks a name in `.github/env-required/<service>.json`. The client
+reads no variable. The API and the worker take `DATABASE_URL`, `REDIS_URL` and
+`APP_URL` (in `_shared`); the API also takes `BETTER_AUTH_SECRET` (and
+optionally `SENTRY_DSN`, `SENTRY_CLIENT_DSN`), the worker the `SMTP_*`
+variables. The API applies pending migrations when it starts.
 
 Dokploy deploys start-first by default, and the images' `HEALTHCHECK` is what
 makes that drop no requests: Swarm waits for the new API or client container to
