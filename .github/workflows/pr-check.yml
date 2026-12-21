@@ -34,7 +34,9 @@ jobs:
           files=$(git diff --name-only HEAD^1 HEAD)
           touched () { printf '%s\n' "$files" | grep -qE "$1"; }
           all=false
-          if touched '^(pnpm-lock\.yaml|pnpm-workspace\.yaml|(.*/)?package\.json|tsconfig[^/]*\.json|eslint\.config\.js|vitest\.config\.ts|\.github/workflows/)'; then all=true; fi
+          # The client's Vite config is part of Vitest's (vitest.config.ts extends it), so
+          # `vitest --changed` runs every test when it changes: the API's need the database.
+          if touched '^(pnpm-lock\.yaml|pnpm-workspace\.yaml|(.*/)?package\.json|tsconfig[^/]*\.json|eslint\.config\.js|vitest\.config\.ts|services/client/vite\.config\.ts|\.github/workflows/)'; then all=true; fi
           # Services import the packages through their build, which Vitest's
           # import graph cannot follow: a package change runs every test.
           if touched '^packages/'; then all=true; fi

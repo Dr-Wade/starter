@@ -11,5 +11,54 @@
     { "name": "test", "run": ["node", "scripts/with-services.mjs", "pnpm", "test"], "timeoutSec": 900, "retryOn": [1] },
     { "name": "ui-gates", "run": ["pnpm", "test:gates"], "timeoutSec": 1200, "retryOn": [1] }
   ],
-  "verifySkipsPrCheck": true
+  "verifySkipsPrCheck": true,
+  "preview": {
+    "ports": ["API", "DB", "REDIS"],
+    "prepare": [
+      ["node", "scripts/datastores.mjs", "--pull"],
+      ["pnpm", "--filter", "./services/api", "build"]
+    ],
+    "start": ["node", "scripts/preview.mjs"],
+    "daemonize": true,
+    "stop": ["node", "scripts/datastores.mjs", "--remove", "--db", "${PORT_DB}", "--redis", "${PORT_REDIS}"],
+    "tls": true,
+    "healthPath": "/api/health",
+    "readyTimeoutSec": 300,
+    "isolated": true
+  },
+  "sandbox": {
+    "ports": ["WEB", "API", "DB", "REDIS"],
+    "prepare": [
+      ["node", "scripts/datastores.mjs", "--pull"],
+      ["pnpm", "build"],
+      ["pnpm", "exec", "playwright", "install", "--only-shell", "chromium"]
+    ],
+    "timeoutSec": 1200,
+    "start": [
+      ["node", "scripts/datastores.mjs", "--db", "${PORT_DB}", "--redis", "${PORT_REDIS}"],
+      ["sh", "e2e/sandbox/env.sh", "sh", "e2e/sandbox/api.sh"],
+      ["sh", "e2e/sandbox/env.sh", "pnpm", "--filter", "./services/client", "exec", "vite", "preview", "--host", "127.0.0.1", "--port", "${PORT_WEB}", "--strictPort"]
+    ],
+    "health": ["http://127.0.0.1:${PORT_API}/api/health/ready", "http://127.0.0.1:${PORT_WEB}/api/health"],
+    "readyTimeoutSec": 300,
+    "origins": ["http://127.0.0.1:${PORT_WEB}"],
+    "personas": {
+      "user": {
+        "description": "Someone who has just signed up: a new account with nothing in it yet, working at a desk or on a phone.",
+        "command": ["sh", "e2e/sandbox/env.sh", "node", "e2e/sandbox/persona.mjs", "--out", "${STATE_FILE}"],
+        "entry": "http://127.0.0.1:${PORT_WEB}/"
+      }
+    },
+    "limits": [
+      "No mail is sent and no queued job runs: the sandbox runs no worker and no SMTP server."
+    ],
+    "scripted": [
+      {
+        "name": "ui-gates",
+        "run": ["sh", "e2e/sandbox/env.sh", "pnpm", "exec", "playwright", "test", "-c", "e2e/gates/playwright.config.ts"],
+        "timeoutSec": 600,
+        "artifacts": ["test-results/gates/**/*.{zip,png}"]
+      }
+    ]
+  }
 }

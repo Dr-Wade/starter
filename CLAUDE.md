@@ -42,7 +42,9 @@ project's own notes.
      `pnpm deploy`, the `worker` target, the queues import in the API's check;
    - `release.yml`: the `worker` filter (and `DOKPLOY_WORKER_APP_ID` in the
      notes below); `.github/env-required/worker.json`, and `REDIS_URL` in
-     `api.json`; `docker-compose.yaml`: the `redis` service; workflows:
+     `api.json`; `docker-compose.yaml`: the `redis` service; Redis in
+     `scripts/datastores.mjs`, `scripts/preview.mjs`, `e2e/sandbox/env.sh` and
+     both `ports` lists of `atlas.json`; workflows:
      `REDIS_URL`; `package.json`: `dev:worker`; `vitest.config.ts`: `worker`
      in the include glob; `pnpm-workspace.yaml`: `msgpackr-extract`;
      Infisical: the `worker` folder, and `REDIS_URL` wherever it is set;
@@ -98,14 +100,38 @@ project's own notes.
      [Infisical CLI](https://infisical.com/docs/cli/overview) and
      `infisical login --domain <INFISICAL_URL>`. Then `pnpm env:pull` writes
      the root `.env` (mode 600, gitignored).
-6. **Prove it.** `pnpm env:pull && pnpm db:up && pnpm db:deploy`, then
+6. **Atlas.** `atlas.json` already says how to set the repo up, verify a
+   change, run the sandbox and run a preview (§ Atlas below); Atlas only has
+   to be told about the repo. Ask the user which Atlas instance serves the
+   repo's owner (one control plane per client scope) and whether they want
+   previews. Then, in that instance's console, an approver:
+   - **Settings → Repositories**: adds the repo, unless an `owner/*` pattern
+     there already covers its owner. The repo's page then shows whether
+     `atlas.json` parses on the default branch.
+   - **Settings → Previews**, if wanted: *Automatic previews* on brings one up
+     for every open PR; *Only these repos*, when it is set, must list the repo.
+     The preview host must also know the repo: a `[[repos]]` entry in its
+     `preview` CLI config, with a clone there, which the user adds on that
+     host. The recipe needs nothing else there but Docker: no secret.
+   - **Settings → Journeys**, if wanted: the repo, for the nightly journeys
+     against the sandbox. The UI check on Atlas's PRs needs no switch.
+
+   And `ATLAS_BOT_LOGIN`, which the PR check reads to skip a head Atlas
+   verified (the handbook's `ci.md` § Who verifies a PR): an organisation's
+   repos see its organisation variable
+   (`gh api repos/<owner>/<repo>/actions/organization-variables`), but a repo
+   of a personal account needs it as a repository variable, the instance's bot
+   login: `gh variable set ATLAS_BOT_LOGIN --body <login>`, copied from
+   another repo of the same owner (`gh variable list`). Unset, every Atlas PR
+   also runs the PR check on GitHub.
+7. **Prove it.** `pnpm env:pull && pnpm db:up && pnpm db:deploy`, then
    `pnpm check`, `pnpm test:coverage` (the full suite's thresholds, which
    `check` does not run), `pnpm build && pnpm e2e`, `pnpm test:gates`, and
    `docker build --target api .` (and each other target).
-7. **Replace this section** with the project's own notes: what it is for,
+8. **Replace this section** with the project's own notes: what it is for,
    its domain vocabulary, its environments, and anything here it does
    differently.
-8. **Before the first push**, say what it will cost (see the handbook's
+9. **Before the first push**, say what it will cost (see the handbook's
    `ci.md`): on a private repo every push to a PR or to `main` is a billed run.
 <!-- starter:end -->
 
@@ -123,6 +149,7 @@ project's own notes.
 | `e2e/` | Playwright journeys against the built client and the real API. |
 | `e2e/gates/` | The UI gates' axe check, run by Atlas's `verify` (`pnpm test:gates`). |
 | `scripts/services.mjs` | A private, migrated Postgres and Redis on free ports, for the gates and Atlas's `test`. |
+| `scripts/datastores.mjs`, `scripts/preview.mjs`, `e2e/sandbox/` | Atlas's sandbox and preview (§ Atlas). |
 
 ## Commands
 
@@ -160,6 +187,30 @@ A new page goes in `pages.ts` (and its data in `setup.ts`). Exit 1 is a failed g
 environment that did not come up (no Docker, a failed build).
 
 Atlas's `test` runs the same way: `node scripts/with-services.mjs pnpm test`.
+
+## Atlas
+
+`atlas.json` (Memento-IT/atlas `docs/atlas-json.md`) holds four recipes, read from the
+base branch: `setup` installs and builds the packages, `verify` runs the lint, the
+typecheck, the tests and the gates (above). The other two start the app; both run
+Postgres and Redis through `scripts/datastores.mjs`, throwaway containers attached to the
+process Atlas stops, on ports Atlas picks, so copies never collide.
+
+- **`sandbox`**: the copy Atlas's UI check and journeys use, one per run on loopback. Its
+  `start` is the datastores, `e2e/sandbox/api.sh` (migrations, then the built API) and
+  `vite preview`, each under `e2e/sandbox/env.sh`, which builds the env from Atlas's
+  ports and leaves every outbound service unset. The persona signs up a new account
+  (`e2e/sandbox/persona.mjs`); the UI gates' Playwright config is its `scripted` check.
+  When the app gains roles, seeded data or an outbound service, the personas, the seed
+  and the `limits` follow: a stub on a sandbox port, never a real service.
+- **`preview`**: a branch on the preview host's tailnet, for people to try.
+  `scripts/preview.mjs` is its one `start`: the datastores, the migrations, the built API,
+  then Vite's dev server once the API is ready; when one of them exits the preview stops.
+  Each preview has its own empty database (`isolated`: several PRs can have one at once),
+  and `stop` removes containers a SIGKILL left behind.
+
+Try them from a checkout: `atlas sandbox up .`, and the line at the top of
+`scripts/preview.mjs`.
 
 ## Adding a resource
 
