@@ -128,10 +128,25 @@ project's own notes.
    `pnpm check`, `pnpm test:coverage` (the full suite's thresholds, which
    `check` does not run), `pnpm build && pnpm e2e`, `pnpm test:gates`, and
    `docker build --target api .` (and each other target).
-8. **Replace this section** with the project's own notes: what it is for,
+8. **Release versions.** Every production release gets a `vX.Y.Z` tag and a
+   GitHub Release from `release.yml`'s `release` job, its bump read from a
+   label on the merged PR. Create the labels:
+
+   ```sh
+   gh label create release:major --color B60205 --description "Breaks or removes something people or systems rely on; needs coordinated action"
+   gh label create release:minor --color FBCA04 --description "Something new users can see: a feature, page or field"
+   gh label create release:patch --color 0E8A16 --description "Fixes, polish, internal work (the default; on a release PR it overrules the bump)"
+   ```
+
+   And tag the first commit that deploys to production (the first push to
+   `main` once `DOKPLOY_URL` is set) before pushing it, so the job has a
+   version to start from: `git tag v0.1.0 && git push origin v0.1.0`, or
+   `v1.0.0` if it goes live straight away. Before `v1.0.0` a major bump counts
+   as a minor; going to `v1.0.0` is a person writing it in the PR title.
+9. **Replace this section** with the project's own notes: what it is for,
    its domain vocabulary, its environments, and anything here it does
    differently.
-9. **Before the first push**, say what it will cost (see the handbook's
+10. **Before the first push**, say what it will cost (see the handbook's
    `ci.md`): on a private repo every push to a PR or to `main` is a billed run.
 <!-- starter:end -->
 
@@ -301,7 +316,12 @@ Shaped by the handbook's `ci.md` and `deploy.md`:
   `DOKPLOY_CLIENT_APP_ID`, `DOKPLOY_VAULT_PROVIDER`, `INFISICAL_URL`,
   `INFISICAL_PROJECT_ID` and `INFISICAL_IDENTITY_ID`, and no secret: the job logs in to Infisical with its
   GitHub OIDC token and reads `DOKPLOY_TOKEN` from `ci:/`. Without
-  `DOKPLOY_URL` it stops after the suite.
+  `DOKPLOY_URL` it stops after the suite. **Versions:** `version` works out
+  the release's `vX.Y.Z` from the merged PR (a `release:*` label, else a
+  version or `(major|minor|patch)` in its title, else a patch) and the deploy
+  also tags the images it promotes with it, never holding a deploy back; once
+  every deploy passed, `release` tags the commit and publishes the GitHub
+  Release.
 
 In Dokploy, one application per service, its source the image's `latest` tag.
 The domain routes `/api` to the API on port 3000, everything else to the client

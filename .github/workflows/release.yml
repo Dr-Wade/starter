@@ -14,6 +14,14 @@
 # /starter/<service> (each importing /starter/_shared). Variables:
 # DOKPLOY_URL, DOKPLOY_<SERVICE>_APP_ID, DOKPLOY_VAULT_PROVIDER, INFISICAL_URL,
 # INFISICAL_PROJECT_ID, INFISICAL_IDENTITY_ID.
+#
+# Versions: `version` works out the release's vX.Y.Z from the merged PR (a
+# `release:major|minor|patch` label, or a version in its title; else a patch)
+# and the deploy also tags each image it promotes with it. It never holds a
+# deploy back: when it fails or finds no version, the images go out without
+# that tag. Once every deploy passed, `release` tags the commit and publishes
+# the GitHub Release (Dr-Wade/dokploy-deploy-action's README, "Release
+# versions"). It needs one vX.Y.Z tag by hand to start from (CLAUDE.md).
 name: Release
 
 on:
@@ -30,6 +38,26 @@ concurrency:
 jobs:
   suite:
     uses: ./.github/workflows/suite.yml
+
+  # The version this release will get, for the image tags. Never in the way:
+  # the step may fail and the output may be empty, and the deploy runs either
+  # way.
+  version:
+    if: github.ref == 'refs/heads/main' && vars.DOKPLOY_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Even a job that cannot start (the action unreachable) leaves the run green.
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - id: version
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: Dr-Wade/dokploy-deploy-action/version@v1.5.0
 
   changes:
     if: vars.DOKPLOY_URL != ''
@@ -90,8 +118,13 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=min,scope=${{ matrix.service }}
 
+  # Explicit conditions: `version` must never stop a deploy, so its result is
+  # not read.
   deploy:
-    needs: [suite, changes, image]
+    needs: [suite, changes, image, version]
+    if: >-
+      ${{ !cancelled() && needs.suite.result == 'success'
+      && needs.changes.result == 'success' && needs.image.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -111,14 +144,19 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # The suite passed on this commit: the image it built beside it gets the
-      # tags a deploy reads. A re-tag, nothing is rebuilt.
+      # tags a deploy reads, and the release's version when `version` found
+      # one (only the services this release rebuilt get it). A re-tag, nothing
+      # is rebuilt.
       - name: Promote the image
         env:
           SERVICE: ${{ matrix.service }}
           SHA: ${{ github.sha }}
+          VERSION_TAG: ${{ needs.version.outputs.tag }}
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}/$SERVICE"
-          docker buildx imagetools create --tag "$image:$SHA" --tag "$image:latest" "$image:ci-$SHA"
+          tags=(--tag "$image:$SHA" --tag "$image:latest")
+          if [ -n "$VERSION_TAG" ]; then tags+=(--tag "$image:$VERSION_TAG"); fi
+          docker buildx imagetools create "${tags[@]}" "$image:ci-$SHA"
 
       # Nothing before this step saw the token. ci:/ holds what every
       # repo of the Infisical project needs (DOKPLOY_TOKEN).
@@ -154,3 +192,23 @@ jobs:
           # production environment.
           vault_provider: ${{ vars.DOKPLOY_VAULT_PROVIDER }}
           required_env_file: ${{ matrix.service != 'client' && format('.github/env-required/{0}.json', matrix.service) || '' }}
+
+  # Last: once every deploy passed, the commit gets its vX.Y.Z tag and a GitHub
+  # Release. No image and no deploy because no service changed does not stop
+  # it; a failed build or deploy does. Without Dokploy (DOKPLOY_URL unset)
+  # nothing is released.
+  release:
+    needs: [suite, changes, image, deploy]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && vars.DOKPLOY_URL != ''
+      && needs.suite.result == 'success' && needs.changes.result == 'success'
+      && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: Dr-Wade/dokploy-deploy-action/version@v1.5.0
+        with:
+          mode: publish
