@@ -271,7 +271,7 @@ Copy the shape of `todos`, one layer at a time:
   without a running API; CI fails when they are stale.
 - **Configuration is read on first use** (`AppConfig`, `WorkerConfig`), and
   the Zod schema there is the list of variables: there is no `.env.example`.
-  Optional integrations (Sentry, SMTP) do nothing when unset, so the app boots
+  Optional integrations (SMTP) do nothing when unset, so the app boots
   and tests run with an empty environment. A setting that differs between
   environments has no default in production (`REQUIRED_IN_PRODUCTION`:
   `APP_URL`, and `BETTER_AUTH_SECRET` for the API), so a deploy without it
@@ -331,9 +331,8 @@ vault reference per secret in Infisical's `production` folder
 `/starter/<service>` (which imports `/starter/_shared`), and fails first when
 the folder lacks a name in `.github/env-required/<service>.json`. The client
 reads no variable. The API and the worker take `DATABASE_URL`, `REDIS_URL` and
-`APP_URL` (in `_shared`); the API also takes `BETTER_AUTH_SECRET` (and
-optionally `SENTRY_DSN`, `SENTRY_CLIENT_DSN`), the worker the `SMTP_*`
-variables. The API applies pending migrations when it starts.
+`APP_URL` (in `_shared`); the API also takes `BETTER_AUTH_SECRET`, the worker the
+`SMTP_*` variables. The API applies pending migrations when it starts.
 
 Dokploy deploys start-first by default, and the images' `HEALTHCHECK` is what
 makes that drop no requests: Swarm waits for the new API or client container to

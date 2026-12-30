@@ -32,6 +32,6 @@ export BETTER_AUTH_SECRET=atlas-sandbox-only-0123456789abcdef0123456789
 export GATES_ORIGIN="$web"
 
 # Every outbound service unset, so the app skips it. A project adds its own here.
-unset SENTRY_DSN SENTRY_CLIENT_DSN SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM
+unset SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM
 
 exec "$@"

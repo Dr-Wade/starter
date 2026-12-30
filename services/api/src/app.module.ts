@@ -1,6 +1,4 @@
 import { Module } from "@nestjs/common";
-import { APP_FILTER } from "@nestjs/core";
-import { SentryGlobalFilter, SentryModule } from "@sentry/nestjs/setup";
 import { loggerOptions } from "@starter/logger";
 import { LoggerModule } from "nestjs-pino";
 
@@ -14,8 +12,6 @@ import { TodosModule } from "./todos/todos.module.js";
 
 @Module({
     imports: [
-        // Reports nothing unless instrument.ts initialised Sentry (SENTRY_DSN set).
-        SentryModule.forRoot(),
         LoggerModule.forRoot({
             pinoHttp: {
                 ...loggerOptions(),
@@ -29,7 +25,6 @@ import { TodosModule } from "./todos/todos.module.js";
         HealthModule,
         ClientConfigModule,
         TodosModule
-    ],
-    providers: [{ provide: APP_FILTER, useClass: SentryGlobalFilter }]
+    ]
 })
 export class AppModule {}

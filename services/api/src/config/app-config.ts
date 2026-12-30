@@ -28,9 +28,7 @@ export const baseSchema = z.object({
     // Where users reach the app. The client is served there and /api is routed
     // beside it, so this is better-auth's base URL and its only trusted origin.
     APP_URL: unsetIfEmpty(z.url().optional()),
-    BETTER_AUTH_SECRET: optional,
-    SENTRY_DSN: optional,
-    SENTRY_CLIENT_DSN: optional
+    BETTER_AUTH_SECRET: optional
 });
 
 const EnvSchema = baseSchema.superRefine((env, ctx) => {

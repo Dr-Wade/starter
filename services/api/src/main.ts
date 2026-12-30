@@ -1,4 +1,3 @@
-import "./instrument.js";
 import "reflect-metadata";
 
 import { AppConfig } from "./config/app-config.js";

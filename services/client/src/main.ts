@@ -1,7 +1,6 @@
 import "./style.css";
 import "@openvue/openicons/primeicons.css";
 
-import * as Sentry from "@sentry/vue";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 import OpenVue from "openvue/config";
 import ToastService from "openvue/toastservice";
@@ -17,16 +16,6 @@ import { preset } from "./theme.js";
 const { data: config } = await clientConfigGet();
 
 const app = createApp(App);
-
-if (config?.sentryDsn) {
-    Sentry.init({
-        app,
-        dsn: config.sentryDsn,
-        environment: config.environment,
-        release: config.version,
-        dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false }
-    });
-}
 
 app.use(OpenVue, {
     theme: { preset, options: { cssLayer: { name: "openvue", order: "theme, base, openvue" } } }
