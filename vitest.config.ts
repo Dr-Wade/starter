@@ -45,7 +45,6 @@ export default defineConfig({
                 "**/src/generated/**",
                 "**/src/api/**",
                 "**/main.ts",
-                "**/instrument.ts",
                 "**/setup-app.ts",
                 "**/openapi-export.ts",
                 "**/*.module.ts"

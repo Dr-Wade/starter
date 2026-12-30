@@ -7,7 +7,6 @@ export type ClientOptions = {
 export type ClientConfig = {
   version: string;
   environment: string;
-  sentryDsn: string | null;
 };
 
 export type TodoList = Array<Todo>;

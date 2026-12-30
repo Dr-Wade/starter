@@ -163,16 +163,11 @@
           },
           "environment": {
             "type": "string"
-          },
-          "sentryDsn": {
-            "nullable": true,
-            "type": "string"
           }
         },
         "required": [
           "version",
-          "environment",
-          "sentryDsn"
+          "environment"
         ],
         "additionalProperties": false
       },

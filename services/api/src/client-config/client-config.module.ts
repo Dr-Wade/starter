@@ -20,8 +20,7 @@ export class ClientConfigController {
         const { env } = this.config;
         return {
             version: env.APP_VERSION,
-            environment: env.NODE_ENV,
-            sentryDsn: env.SENTRY_CLIENT_DSN ?? null
+            environment: env.NODE_ENV
         };
     }
 }

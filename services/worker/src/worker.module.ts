@@ -1,6 +1,5 @@
 import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
-import { SentryModule } from "@sentry/nestjs/setup";
 import { loggerOptions } from "@starter/logger";
 import { QUEUE_PREFIX, QUEUES } from "@starter/queues";
 import type { Redis } from "ioredis";
@@ -13,7 +12,6 @@ import { TodoReminderProcessor } from "./reminders/todo-reminder.processor.js";
 
 @Module({
     imports: [
-        SentryModule.forRoot(),
         LoggerModule.forRoot({ pinoHttp: loggerOptions() }),
         ConfigModule,
         InfrastructureModule,

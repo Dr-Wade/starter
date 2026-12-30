@@ -4,8 +4,6 @@ import { z } from "zod";
 // image runs in every environment (no build-time configuration).
 export const ClientConfig = z.object({
     version: z.string(),
-    environment: z.string(),
-    // Browser DSN. Null: Sentry stays off in the client.
-    sentryDsn: z.string().nullable()
+    environment: z.string()
 }).meta({ id: "ClientConfig" });
 export type ClientConfig = z.infer<typeof ClientConfig>;
